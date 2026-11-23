@@ -1,0 +1,55 @@
+### GET semua kucing
+GET http://localhost:3000/cats
+
+### GET detail kucing
+GET http://localhost:3000/cats/1
+
+### POST tambah kucing
+POST http://localhost:3000/cats
+Content-Type: application/json
+
+{
+  "name": "Bengal",
+  "scientificName": "Felis catus",
+  "origin": "United States",
+  "description": "Kucing dengan pola bulu seperti macan tutul.",
+  "lifespan": 14
+}
+
+### PATCH edit kucing
+PATCH http://localhost:3000/cats/1
+Content-Type: application/json
+
+{
+  "description": "Kucing Persia berbulu panjang dan lebat."
+}
+
+### DELETE hapus kucing
+DELETE http://localhost:3000/cats/2
+
+### ERROR data tidak ditemukan
+GET http://localhost:3000/cats/999
+
+### ERROR nama duplikat
+POST http://localhost:3000/cats
+Content-Type: application/json
+
+{
+  "name": "Persian",
+  "scientificName": "Felis catus",
+  "origin": "Iran",
+  "description": "Kucing dengan bulu panjang dan wajah pesek.",
+  "lifespan": 15
+}
+
+### ERROR validasi
+POST http://localhost:3000/cats
+Content-Type: application/json
+
+{
+  "name": "",
+  "scientificName": "",
+  "origin": "",
+  "description": "Pendek",
+  "lifespan": 0
+}
