@@ -1,48 +1,45 @@
-### GET semua kucing
+### 1. GET - Menampilkan semua data kucing
 GET http://localhost:3000/cats
 
-### GET detail kucing
-GET http://localhost:3000/cats/1
-
-### POST tambah kucing
+### 2. POST - Menambahkan data kucing
 POST http://localhost:3000/cats
 Content-Type: application/json
 
 {
-  "name": "Bengal",
+  "name": "Ragdoll",
   "scientificName": "Felis catus",
   "origin": "United States",
-  "description": "Kucing dengan pola bulu seperti macan tutul.",
-  "lifespan": 14
+  "description": "Kucing berbulu lembut dengan karakter tenang dan ramah.",
+  "lifespan": 15
 }
 
-### PATCH edit kucing
+### 3. PATCH - Mengubah data kucing
 PATCH http://localhost:3000/cats/1
 Content-Type: application/json
 
 {
-  "description": "Kucing Persia berbulu panjang dan lebat."
+  "description": "Kucing Persia berbulu panjang, lebat, dan memiliki karakter tenang."
 }
 
-### DELETE hapus kucing
-DELETE http://localhost:3000/cats/2
+### 4. DELETE - Menghapus data kucing
+DELETE http://localhost:3000/cats/5
 
-### ERROR data tidak ditemukan
+### 5. ERROR - Data tidak ditemukan (404)
 GET http://localhost:3000/cats/999
 
-### ERROR nama duplikat
+### 6. ERROR - Nama kucing duplikat (409)
 POST http://localhost:3000/cats
 Content-Type: application/json
 
 {
-  "name": "Persian",
+  "name": "Persia",
   "scientificName": "Felis catus",
   "origin": "Iran",
-  "description": "Kucing dengan bulu panjang dan wajah pesek.",
+  "description": "Kucing Persia dengan bulu panjang dan lebat.",
   "lifespan": 15
 }
 
-### ERROR validasi
+### 7. ERROR - Validasi gagal (400)
 POST http://localhost:3000/cats
 Content-Type: application/json
 
