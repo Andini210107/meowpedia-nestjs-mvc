@@ -4,7 +4,7 @@ GET http://localhost:3000/cats
 ### 2. POST - Menambahkan data kucing
 POST http://localhost:3000/cats
 Content-Type: application/json
-
++
 {
   "name": "Ragdoll",
   "scientificName": "Felis catus",

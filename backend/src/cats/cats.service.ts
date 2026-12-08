@@ -3,102 +3,105 @@ import {
   NotFoundException,
   ConflictException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { PrismaService } from '../prisma/prisma.service';
 import { CreateCatDto } from './dto/create-cat.dto';
 import { UpdateCatDto } from './dto/update-cat.dto';
 import { Cat } from './entities/cat.entity';
 
 @Injectable()
 export class CatsService {
-  private cats: Cat[] = [
-  {
-    id: 1,
-    name: 'Persia',
-    scientificName: 'Felis catus',
-    origin: 'Iran',
-    description: 'Si kalem berbulu lebat yang suka suasana nyaman.',
-    lifespan: 15,
-  },
-  {
-    id: 2,
-    name: 'Maine Coon',
-    scientificName: 'Felis catus',
-    origin: 'United States',
-    description: 'Badan besar, hati lembut, dan senang menemani.',
-    lifespan: 13,
-  },
-  {
-    id: 3,
-    name: 'Bengal',
-    scientificName: 'Felis catus',
-    origin: 'United States',
-    description: 'Petualang cerdas yang butuh banyak stimulasi.',
-    lifespan: 14,
-  },
-  {
-    id: 4,
-    name: 'Kucing Domestik',
-    scientificName: 'Felis catus',
-    origin: 'Beragam',
-    description: 'Teman setia dengan karakter yang beragam.',
-    lifespan: 15,
-  },
-];
+  constructor(private readonly prisma: PrismaService) {}
 
-private nextId = 5;
-
-  create(dto: CreateCatDto): Cat {
-    const duplicate = this.cats.find(
-      (cat) => cat.name.toLowerCase() === dto.name.toLowerCase(),
-    );
+  async create(dto: CreateCatDto): Promise<Cat> {
+    const duplicate = await this.prisma.cat.findFirst({
+      where: {
+        name: {
+          equals: dto.name,
+          mode: 'insensitive',
+        },
+      },
+    });
 
     if (duplicate) {
       throw new ConflictException('Nama kucing sudah tersedia');
     }
 
-    const newCat: Cat = {
-      id: this.nextId++,
-      ...dto,
-    };
-
-    this.cats.push(newCat);
-    return newCat;
+    try {
+      return await this.prisma.cat.create({
+        data: dto,
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException('Nama kucing sudah tersedia');
+      }
+      throw error;
+    }
   }
 
-  findAll(): Cat[] {
-    return this.cats;
+  async findAll(): Promise<Cat[]> {
+    return this.prisma.cat.findMany({
+      orderBy: { id: 'asc' },
+    });
   }
 
-  findOne(id: number): Cat {
-    const cat = this.cats.find((item) => item.id === id);
+  async findOne(id: number): Promise<Cat> {
+    const cat = await this.prisma.cat.findUnique({
+      where: { id },
+    });
 
     if (!cat) {
-      throw new NotFoundException(`Kucing dengan ID ${id} tidak ditemukan`);
+      throw new NotFoundException(
+        `Kucing dengan ID ${id} tidak ditemukan`,
+      );
     }
 
     return cat;
   }
 
-  update(id: number, dto: UpdateCatDto): Cat {
-    const cat = this.findOne(id);
+  async update(id: number, dto: UpdateCatDto): Promise<Cat> {
+    await this.findOne(id);
 
-    if (
-      dto.name !== undefined &&
-    this.cats.some(
-      (item) =>
-        item.id !== id &&
-        item.name.toLowerCase() === dto.name!.toLowerCase(),
-    )
-    ) {
-      throw new ConflictException('Nama kucing sudah digunakan');
+    if (dto.name !== undefined) {
+      const duplicate = await this.prisma.cat.findFirst({
+        where: {
+          id: { not: id },
+          name: {
+            equals: dto.name,
+            mode: 'insensitive',
+          },
+        },
+      });
+
+      if (duplicate) {
+        throw new ConflictException('Nama kucing sudah digunakan');
+      }
     }
 
-    Object.assign(cat, dto);
-    return cat;
+    try {
+      return await this.prisma.cat.update({
+        where: { id },
+        data: dto,
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException('Nama kucing sudah digunakan');
+      }
+      throw error;
+    }
   }
 
-  remove(id: number): Cat {
-    const cat = this.findOne(id);
-    this.cats = this.cats.filter((item) => item.id !== id);
-    return cat;
+  async remove(id: number): Promise<Cat> {
+    await this.findOne(id);
+
+    return this.prisma.cat.delete({
+      where: { id },
+    });
   }
 }
