@@ -1,6 +1,11 @@
 import React from 'react';
 
-export default function Header({ dark, onToggleTheme }) {
+export default function Header({
+  dark,
+  onToggleTheme,
+  user,
+  onLogout,
+}) {
   return (
     <header className="site-header">
       <nav className="nav wrap">
@@ -22,6 +27,10 @@ export default function Header({ dark, onToggleTheme }) {
         </div>
 
         <div className="nav-actions">
+          <span className="header-user">
+            {user?.email || 'Pengguna'}
+          </span>
+
           <button
             type="button"
             className="icon-button"
@@ -29,12 +38,16 @@ export default function Header({ dark, onToggleTheme }) {
             aria-label="Ganti tema"
             aria-pressed={dark}
           >
-            {dark ? '☀️' : '☾'}
+            {dark ? '☀️' : '🌙'}
           </button>
 
-          <a className="button button-dark nav-cta" href="#adopsi">
-            Temukan teman ↗
-          </a>
+          <button
+            type="button"
+            className="button button-dark nav-logout"
+            onClick={onLogout}
+          >
+            Logout
+          </button>
         </div>
       </nav>
     </header>

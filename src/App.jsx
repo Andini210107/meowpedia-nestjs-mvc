@@ -8,6 +8,7 @@ import ArticleSection from './components/ArticleSection.jsx';
 import Adoption from './components/Adoption.jsx';
 import Footer from './components/Footer.jsx';
 import Modal from './components/Modal.jsx';
+import AuthPanel from './components/AuthPanel.jsx';
 
 const API_URL = 'http://localhost:3000/cats';
 
@@ -21,15 +22,13 @@ function mapCat(cat) {
     id: cat.id,
     name: cat.name,
     trait: localCat?.trait || 'Ramah',
-    emoji: localCat?.emoji || '🧡',
+    emoji: localCat?.emoji || '🐱',
     care: localCat?.care || 'Sedang',
     description: cat.description,
     image:
       localCat?.image ||
       'https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=700&q=80',
-    detail:
-      localCat?.detail ||
-      cat.description,
+    detail: localCat?.detail || cat.description,
     scientificName: cat.scientificName,
     origin: cat.origin,
     lifespan: cat.lifespan,
@@ -44,7 +43,20 @@ async function readError(response) {
   return message;
 }
 
+function getSavedUser() {
+  try {
+    return JSON.parse(sessionStorage.getItem('meowpedia_user'));
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
+  const [token, setToken] = useState(
+    () => sessionStorage.getItem('meowpedia_token')
+  );
+  const [user, setUser] = useState(getSavedUser);
+
   const [cats, setCats] = useState(initialCats);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('Semua');
@@ -55,25 +67,65 @@ export default function App() {
   const [selectedCat, setSelectedCat] = useState(null);
   const [showQuiz, setShowQuiz] = useState(false);
 
+  function handleLogin(data) {
+    sessionStorage.setItem('meowpedia_token', data.accessToken);
+    sessionStorage.setItem('meowpedia_user', JSON.stringify(data.user));
+
+    setToken(data.accessToken);
+    setUser(data.user);
+  }
+
+  function handleLogout() {
+    sessionStorage.removeItem('meowpedia_token');
+    sessionStorage.removeItem('meowpedia_user');
+
+    setToken(null);
+    setUser(null);
+    setCats(initialCats);
+    setFavorites([]);
+    setSelectedCat(null);
+  }
+
+  async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        ...(options.headers || {}),
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (response.status === 401) {
+      handleLogout();
+      throw new Error('Sesi login berakhir. Silakan login kembali.');
+    }
+
+    if (!response.ok) {
+      throw new Error(await readError(response));
+    }
+
+    if (response.status === 204) {
+      return null;
+    }
+
+    return response.json();
+  }
+
   useEffect(() => {
+    if (!token) return;
+
     async function loadCats() {
       try {
-        const response = await fetch(API_URL);
-
-        if (!response.ok) {
-          throw new Error(await readError(response));
-        }
-
-        const data = await response.json();
+        const data = await apiRequest(API_URL);
         setCats(data.map(mapCat));
       } catch (error) {
         console.error('Gagal mengambil data kucing:', error);
-        window.alert('Tidak dapat terhubung ke backend. Pastikan NestJS berjalan.');
+        window.alert(error.message);
       }
     }
 
     loadCats();
-  }, []);
+  }, [token]);
 
   function toggleFavorite(id) {
     setFavorites((current) =>
@@ -87,11 +139,10 @@ export default function App() {
     event.preventDefault();
 
     const cleanName = name.trim();
-
     if (!cleanName) return;
 
     try {
-      const response = await fetch(API_URL, {
+      const createdCat = await apiRequest(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -103,11 +154,6 @@ export default function App() {
         }),
       });
 
-      if (!response.ok) {
-        throw new Error(await readError(response));
-      }
-
-      const createdCat = await response.json();
       setCats((current) => [...current, mapCat(createdCat)]);
       setName('');
       setFilter('Semua');
@@ -120,18 +166,16 @@ export default function App() {
 
   async function editCat(cat) {
     const newName = window.prompt('Masukkan nama ras baru:', cat.name);
-
     if (newName === null || !newName.trim()) return;
 
     const newDescription = window.prompt(
       'Masukkan deskripsi ras:',
       cat.description
     );
-
     if (newDescription === null || !newDescription.trim()) return;
 
     try {
-      const response = await fetch(`${API_URL}/${cat.id}`, {
+      const updatedCat = await apiRequest(`${API_URL}/${cat.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -139,12 +183,6 @@ export default function App() {
           description: newDescription.trim(),
         }),
       });
-
-      if (!response.ok) {
-        throw new Error(await readError(response));
-      }
-
-      const updatedCat = await response.json();
 
       setCats((current) =>
         current.map((item) =>
@@ -166,17 +204,12 @@ export default function App() {
     const confirmed = window.confirm(
       `Yakin ingin menghapus ras ${cat.name}?`
     );
-
     if (!confirmed) return;
 
     try {
-      const response = await fetch(`${API_URL}/${cat.id}`, {
+      await apiRequest(`${API_URL}/${cat.id}`, {
         method: 'DELETE',
       });
-
-      if (!response.ok) {
-        throw new Error(await readError(response));
-      }
 
       setCats((current) =>
         current.filter((item) => item.id !== cat.id)
@@ -201,11 +234,17 @@ export default function App() {
     setShowQuiz(false);
   }
 
+  if (!token) {
+    return <AuthPanel onLogin={handleLogin} />;
+  }
+
   return (
     <div className={`app ${dark ? 'dark-theme' : ''}`}>
       <Header
         dark={dark}
         onToggleTheme={() => setDark((value) => !value)}
+        user={user}
+        onLogout={handleLogout}
       />
 
       <main>

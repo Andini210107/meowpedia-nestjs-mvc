@@ -1221,3 +1221,220 @@ a {
 .cat-admin-actions button:hover {
   opacity: 0.7;
 }
+
+/* TUGAS 11 - JWT AUTHENTICATION */
+
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 35px 20px;
+  background:
+    radial-gradient(circle at 15% 15%, #ffdfcc 0, transparent 28%),
+    radial-gradient(circle at 85% 85%, #dce9d5 0, transparent 28%),
+    var(--cream);
+}
+
+.auth-card {
+  width: min(100%, 470px);
+  padding: 42px;
+  border: 1px solid #eee0d3;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 24px 70px #4d34231a;
+}
+
+.auth-brand {
+  display: inline-block;
+  margin-bottom: 25px;
+  color: var(--ink);
+  font: 700 35px 'Playfair Display', serif;
+  text-decoration: none;
+}
+
+.auth-brand span {
+  color: var(--coral);
+}
+
+.auth-card h1 {
+  margin: 0;
+  color: #292524;
+  font: 700 32px/1.2 'Playfair Display', serif;
+}
+
+.auth-description {
+  margin: 12px 0 25px;
+  color: #78716c;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px;
+  margin-bottom: 24px;
+  border-radius: 14px;
+  background: #f5eee7;
+}
+
+.auth-tabs button {
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #78716c;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-tabs button.active {
+  background: #fff;
+  color: #292524;
+  box-shadow: 0 2px 8px #4d34231a;
+}
+
+.auth-form {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-form label {
+  margin-top: 7px;
+  color: #44403c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid #e7ddd4;
+  border-radius: 12px;
+  outline-color: var(--coral);
+  background: #fffaf3;
+  color: #292524;
+  font: inherit;
+}
+
+.auth-submit {
+  width: 100%;
+  margin-top: 14px;
+  padding: 15px;
+  cursor: pointer;
+}
+
+.auth-submit:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.auth-message {
+  padding: 12px;
+  margin: 8px 0 0;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.auth-message.error {
+  background: #fff0ee;
+  color: #b42318;
+}
+
+.auth-message.success {
+  background: #edf7eb;
+  color: #286b31;
+}
+
+.auth-footer {
+  margin: 25px 0 0;
+  color: #78716c;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-user {
+  max-width: 180px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-logout {
+  padding: 10px 16px;
+  border: 0;
+  cursor: pointer;
+}
+
+.dark-theme .auth-page {
+  background: #1c1917;
+}
+
+.dark-theme .auth-card {
+  background: #292524;
+  border-color: #57534e;
+}
+
+.dark-theme .auth-card h1,
+.dark-theme .auth-brand,
+.dark-theme .auth-form label {
+  color: #f5f5f4;
+}
+
+.dark-theme .auth-description,
+.dark-theme .auth-footer,
+.dark-theme .header-user {
+  color: #d6d3d1;
+}
+
+.dark-theme .auth-tabs {
+  background: #211e1b;
+}
+
+.dark-theme .auth-tabs button {
+  color: #d6d3d1;
+}
+
+.dark-theme .auth-tabs button.active {
+  background: #57534e;
+  color: #fff;
+}
+
+.dark-theme .auth-form input {
+  background: #211e1b;
+  border-color: #57534e;
+  color: #f5f5f4;
+}
+
+@media (max-width: 640px) {
+  .auth-card {
+    padding: 30px 23px;
+  }
+
+  .auth-card h1 {
+    font-size: 28px;
+  }
+
+  .header-user {
+    display: none;
+  }
+
+  .nav-actions {
+    gap: 7px;
+  }
+
+  .nav-logout {
+    padding: 9px 11px;
+  }
+}
