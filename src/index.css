@@ -1438,3 +1438,228 @@ a {
     padding: 9px 11px;
   }
 }
+
+
+/* ========================================
+   MEOWPEDIA - ADD CAT FORM REDESIGN
+======================================== */
+
+.add-cat-form.ai-cat-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  align-items: start;
+  padding: 30px;
+  width: 100%;
+  box-sizing: border-box;
+  background: #fff5ec;
+  border: 1px solid #f5d9c8;
+  border-radius: 24px;
+}
+
+/* Heading */
+
+.add-cat-form.ai-cat-form .ai-cat-heading {
+  grid-column: 1 / -1;
+}
+
+.ai-cat-heading h3 {
+  margin: 0 0 7px;
+  color: #292524;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.ai-cat-heading p {
+  margin: 0;
+  color: #82766f;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* AI Generator */
+
+.add-cat-form.ai-cat-form .ai-generator-panel {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  background: #fffaf6;
+  border: 1px solid #f2d8c9;
+  border-radius: 17px;
+  box-sizing: border-box;
+}
+
+.ai-generator-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.ai-generator-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  background: #ffebe2;
+  border-radius: 12px;
+  font-size: 21px;
+}
+
+.ai-generator-heading h4 {
+  margin: 0 0 4px;
+  color: #292524;
+  font-size: 16px;
+}
+
+.ai-generator-heading p {
+  margin: 0;
+  color: #887b73;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Form Fields */
+
+.add-cat-form.ai-cat-form .ai-cat-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.add-cat-form.ai-cat-form label {
+  display: block;
+  margin: 0;
+  color: #352c28;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.add-cat-form.ai-cat-form input,
+.add-cat-form.ai-cat-form textarea,
+.add-cat-form.ai-cat-form select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 13px 15px;
+  color: #302a27;
+  background: #ffffff;
+  border: 1px solid #ead9cf;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.add-cat-form.ai-cat-form input,
+.add-cat-form.ai-cat-form select {
+  min-height: 48px;
+}
+
+.add-cat-form.ai-cat-form textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.add-cat-form.ai-cat-form input:focus,
+.add-cat-form.ai-cat-form textarea:focus,
+.add-cat-form.ai-cat-form select:focus {
+  border-color: #fa765f;
+  box-shadow: 0 0 0 3px rgba(250, 118, 95, 0.12);
+}
+
+.add-cat-form.ai-cat-form input::placeholder,
+.add-cat-form.ai-cat-form textarea::placeholder {
+  color: #aaa09a;
+}
+
+/* AI Textarea */
+
+.add-cat-form.ai-cat-form .ai-prompt-input {
+  min-height: 95px;
+  background: #ffffff;
+}
+
+/* Buttons */
+
+.add-cat-form.ai-cat-form .ai-generate-button {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: #fff0e9;
+  color: #e96c55;
+  border: 1px solid #f5cdbd;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.add-cat-form.ai-cat-form .ai-generate-button:hover:not(:disabled) {
+  background: #ffe3d8;
+  transform: translateY(-1px);
+}
+
+.add-cat-form.ai-cat-form .ai-generate-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Description */
+
+.add-cat-form.ai-cat-form .ai-cat-description {
+  grid-column: 1 / -1;
+}
+
+/* Submit */
+
+.add-cat-form.ai-cat-form .ai-cat-submit {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 4px;
+}
+
+.add-cat-form.ai-cat-form .ai-cat-submit .button {
+  min-width: 240px;
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Responsive Tablet & Mobile */
+
+@media (max-width: 700px) {
+  .add-cat-form.ai-cat-form {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 20px;
+    border-radius: 18px;
+  }
+
+  .add-cat-form.ai-cat-form .ai-cat-heading,
+  .add-cat-form.ai-cat-form .ai-generator-panel,
+  .add-cat-form.ai-cat-form .ai-cat-description,
+  .add-cat-form.ai-cat-form .ai-cat-submit {
+    grid-column: 1;
+  }
+
+  .add-cat-form.ai-cat-form .ai-generator-panel {
+    padding: 16px;
+  }
+
+  .add-cat-form.ai-cat-form .ai-cat-submit .button {
+    width: 100%;
+    min-width: 0;
+  }
+}

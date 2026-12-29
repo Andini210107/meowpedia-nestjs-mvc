@@ -18,6 +18,18 @@ export default function CatSection(props) {
     setName,
     trait,
     setTrait,
+    scientificName,
+    setScientificName,
+    origin,
+    setOrigin,
+    description,
+    setDescription,
+    lifespan,
+    setLifespan,
+    aiPrompt,
+    setAiPrompt,
+    onGenerate,
+    aiLoading,
     onSubmit,
   } = props;
 
@@ -72,7 +84,7 @@ export default function CatSection(props) {
                 ? 'Ramah 🧡'
                 : item === 'Aktif'
                   ? 'Aktif ⚡'
-                  : 'Tenang ☁️'}
+                  : 'Tenang ☺️'}
           </button>
         ))}
       </div>
@@ -96,7 +108,7 @@ export default function CatSection(props) {
       ) : visible.length === 0 ? (
         <p className="empty-state">
           Tidak ada ras yang cocok dengan pencarianmu.
-          Coba kata kunci atau filter lain, ya! 🐾
+          Coba kata kunci atau filter lain, ya!
         </p>
       ) : null}
 
@@ -110,6 +122,18 @@ export default function CatSection(props) {
         setName={setName}
         trait={trait}
         setTrait={setTrait}
+        scientificName={scientificName}
+        setScientificName={setScientificName}
+        origin={origin}
+        setOrigin={setOrigin}
+        description={description}
+        setDescription={setDescription}
+        lifespan={lifespan}
+        setLifespan={setLifespan}
+        aiPrompt={aiPrompt}
+        setAiPrompt={setAiPrompt}
+        onGenerate={onGenerate}
+        aiLoading={aiLoading}
         onSubmit={onSubmit}
       />
     </section>

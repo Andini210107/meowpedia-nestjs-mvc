@@ -11,6 +11,7 @@ import Modal from './components/Modal.jsx';
 import AuthPanel from './components/AuthPanel.jsx';
 
 const API_URL = 'http://localhost:3000/cats';
+const AI_URL = 'http://localhost:3000/ai/cat-draft';
 
 function mapCat(cat) {
   const localCat = initialCats.find(
@@ -22,7 +23,7 @@ function mapCat(cat) {
     id: cat.id,
     name: cat.name,
     trait: localCat?.trait || 'Ramah',
-    emoji: localCat?.emoji || '🐱',
+    emoji: localCat?.emoji || '🐈',
     care: localCat?.care || 'Sedang',
     description: cat.description,
     image:
@@ -61,8 +62,17 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('Semua');
   const [favorites, setFavorites] = useState([]);
+
   const [name, setName] = useState('');
   const [trait, setTrait] = useState('Ramah');
+  const [scientificName, setScientificName] = useState('Felis catus');
+  const [origin, setOrigin] = useState('');
+  const [description, setDescription] = useState('');
+  const [lifespan, setLifespan] = useState('15');
+
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+
   const [dark, setDark] = useState(false);
   const [selectedCat, setSelectedCat] = useState(null);
   const [showQuiz, setShowQuiz] = useState(false);
@@ -135,11 +145,71 @@ export default function App() {
     );
   }
 
+  async function generateCatDraft() {
+    if (aiPrompt.trim().length < 10) {
+      window.alert('Deskripsi minimal 10 karakter.');
+      return;
+    }
+
+    setAiLoading(true);
+
+    try {
+      const result = await apiRequest(AI_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          description: aiPrompt.trim(),
+        }),
+      });
+
+      const draft = result.data;
+
+      setName(draft.name || '');
+      setScientificName(draft.scientificName || 'Felis catus');
+      setOrigin(draft.origin || '');
+      setDescription(draft.description || '');
+
+      const parsedLifespan = Number.parseInt(
+        String(draft.lifespan || '').match(/\d+/)?.[0] || '15',
+        10
+      );
+
+      setLifespan(
+        parsedLifespan >= 1 && parsedLifespan <= 40
+          ? String(parsedLifespan)
+          : '15'
+      );
+
+      window.alert(
+        'Draft profil berhasil dibuat. Periksa dan edit hasilnya sebelum menyimpan.'
+      );
+    } catch (error) {
+      window.alert(`Gagal membuat draft AI: ${error.message}`);
+    } finally {
+      setAiLoading(false);
+    }
+  }
+
   async function addCat(event) {
     event.preventDefault();
 
     const cleanName = name.trim();
-    if (!cleanName) return;
+    const cleanDescription = description.trim();
+    const numericLifespan = Number(lifespan);
+
+    if (!cleanName || !cleanDescription) {
+      window.alert('Nama ras dan deskripsi wajib diisi.');
+      return;
+    }
+
+    if (
+      !Number.isInteger(numericLifespan) ||
+      numericLifespan < 1 ||
+      numericLifespan > 40
+    ) {
+      window.alert('Usia hidup harus berupa angka antara 1 sampai 40 tahun.');
+      return;
+    }
 
     try {
       const createdCat = await apiRequest(API_URL, {
@@ -147,17 +217,26 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: cleanName,
-          scientificName: 'Felis catus',
-          origin: 'Belum diketahui',
-          description: `Ras ${cleanName} yang ditambahkan oleh pengunjung Meowpedia.`,
-          lifespan: 15,
+          scientificName: scientificName.trim() || 'Felis catus',
+          origin: origin.trim() || 'Belum diketahui',
+          description: cleanDescription,
+          lifespan: numericLifespan,
         }),
       });
 
       setCats((current) => [...current, mapCat(createdCat)]);
+
       setName('');
+      setTrait('Ramah');
+      setScientificName('Felis catus');
+      setOrigin('');
+      setDescription('');
+      setLifespan('15');
+      setAiPrompt('');
+
       setFilter('Semua');
       setSearch('');
+
       window.alert('Ras kucing berhasil ditambahkan!');
     } catch (error) {
       window.alert(error.message);
@@ -272,6 +351,18 @@ export default function App() {
           setName={setName}
           trait={trait}
           setTrait={setTrait}
+          scientificName={scientificName}
+          setScientificName={setScientificName}
+          origin={origin}
+          setOrigin={setOrigin}
+          description={description}
+          setDescription={setDescription}
+          lifespan={lifespan}
+          setLifespan={setLifespan}
+          aiPrompt={aiPrompt}
+          setAiPrompt={setAiPrompt}
+          onGenerate={generateCatDraft}
+          aiLoading={aiLoading}
           onSubmit={addCat}
         />
 
