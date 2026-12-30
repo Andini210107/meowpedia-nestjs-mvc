@@ -16,8 +16,23 @@ async function bootstrap() {
     }),
   );
 
-  app.enableCors();
+  const allowedOrigins = (
+    process.env.FRONTEND_URL || 'http://localhost:5173'
+  )
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 
-  await app.listen(3000);
+  app.enableCors({
+    origin: allowedOrigins,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true,
+  });
+
+  const port = Number(process.env.PORT) || 3000;
+
+  await app.listen(port, '0.0.0.0');
 }
+
 bootstrap();

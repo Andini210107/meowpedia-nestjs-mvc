@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 
-const AUTH_URL = 'http://localhost:3000/auth';
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || 'http://localhost:3000'
+).replace(/\/$/, '');
+
+const AUTH_URL = `${API_BASE_URL}/auth`;
 
 export default function AuthPanel({ onLogin }) {
   const [mode, setMode] = useState('login');

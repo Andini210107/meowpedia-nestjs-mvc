@@ -10,8 +10,12 @@ import Footer from './components/Footer.jsx';
 import Modal from './components/Modal.jsx';
 import AuthPanel from './components/AuthPanel.jsx';
 
-const API_URL = 'http://localhost:3000/cats';
-const AI_URL = 'http://localhost:3000/ai/cat-draft';
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || 'http://localhost:3000'
+).replace(/\/$/, '');
+
+const API_URL = `${API_BASE_URL}/cats`;
+const AI_URL = `${API_BASE_URL}/ai/cat-draft`;
 
 function mapCat(cat) {
   const localCat = initialCats.find(

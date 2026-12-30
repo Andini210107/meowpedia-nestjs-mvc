@@ -21,7 +21,7 @@ Hasil AI hanya digunakan sebagai draf untuk mengisi formulir tambah data kucing.
 
 ## 2. Diagram Arsitektur
 
-```mermaid
+```
 flowchart TD
     A["Pengguna"] --> B["Frontend React"]
     B --> C["Input deskripsi kucing"]
